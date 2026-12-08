@@ -1,0 +1,29 @@
+﻿
+using UnityEngine;
+
+public class Lazer : MonoBehaviour {
+	float speed = 240f;
+	float lifetime = 5f;
+	public bool enem;
+	public GameObject explosionPrefab;
+
+	void Start() {
+		Rigidbody rb = GetComponent<Rigidbody>();
+
+		rb.velocity = transform.forward * speed;
+
+		Destroy(gameObject, lifetime);
+	}
+
+	void OnTriggerEnter(Collider other) {
+		if (other.CompareTag("Asteroid")) {
+			other.GetComponent<Asteroido> ().GetHit (1);
+
+			Destroy(gameObject);
+		}
+		if (other.CompareTag ("EnemyShip") && !enem) {
+			other.GetComponent<BaseEnemy> ().GetHit (1);
+			Destroy(gameObject);
+		}
+	}
+}

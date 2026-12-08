@@ -1,0 +1,136 @@
+﻿
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class PlayerMovement : MonoBehaviour {
+	float acceleration = 26f;
+	float mouseTurnSpeed = 300f;
+	float maxSpeed = 125f;
+	float brakeStrength = 0.6f;
+
+	float fireRate = 0.25f;
+	float fireDelay = 0.15f;
+	float timero = 0f;
+
+	private Rigidbody rb;
+
+	public GameObject laserPrefab;
+	Transform leftBlaster;
+	Transform rightBlaster;
+
+	Canvas canv;
+
+	void Start() {
+		rb = GetComponent<Rigidbody>();
+		leftBlaster = transform.Find ("BlasterL");
+		rightBlaster = transform.Find ("BlasterR");
+		canv = GameObject.FindGameObjectWithTag ("Canv").GetComponent<Canvas>();
+	}
+
+	void Update() {
+		timero += Time.deltaTime;
+		// Debug.Log (Input.GetButton("Fire"));
+		if (timero >= fireRate && Input.GetButton("Fire")) {
+			//Debug.Log ("feuhiehf");
+			Fire();
+			timero = fireDelay;
+		}
+	}
+
+	void FixedUpdate() {
+		float thrust = Input.GetAxis("Vertical");
+		float strafe = Input.GetAxis("Horizontal");
+
+		Vector3 forward = transform.forward;
+		rb.AddForce(
+			forward * thrust * acceleration
+		);
+
+		rb.AddForce(
+			transform.right * strafe * acceleration
+		);
+
+		if (Input.GetButtonDown ("Ultra")) {
+			rb.AddForce (
+				forward * 35000f,
+				ForceMode.Impulse
+			);
+		}
+
+		if (Input.GetAxisRaw ("Horizontal") != 0 || Input.GetAxisRaw ("Vertical") != 0) {
+			transform.Find ("Blasters").gameObject.SetActive (true);
+		} else {
+			transform.Find ("Blasters").gameObject.SetActive (false);
+		}
+
+		// brakes
+		if (Input.GetButton("Brakes")) {
+			rb.velocity = Vector3.MoveTowards(
+				rb.velocity, Vector3.zero,
+				brakeStrength * Time.fixedDeltaTime
+			);
+
+			rb.angularVelocity = Vector3.MoveTowards(
+				rb.angularVelocity, Vector3.zero,
+				brakeStrength * Time.fixedDeltaTime
+			);
+		}
+
+		if (Input.GetButton("UltraBrake")) {
+			rb.velocity = Vector3.MoveTowards(
+				rb.velocity, Vector3.zero,
+				brakeStrength * 20f * Time.fixedDeltaTime
+			);
+
+			rb.angularVelocity = Vector3.MoveTowards(
+				rb.angularVelocity, Vector3.zero,
+				brakeStrength * 20f * Time.fixedDeltaTime
+			);
+		}
+
+		if (rb.velocity.magnitude > maxSpeed) {
+			rb.velocity = rb.velocity.normalized * maxSpeed;
+		}
+
+		// rotato
+		float mouseX = Input.GetAxis("Mouse X");
+		float mouseY = Input.GetAxis("Mouse Y");
+
+		transform.Rotate(
+			-mouseY * mouseTurnSpeed * Time.deltaTime,
+			mouseX * mouseTurnSpeed * Time.deltaTime,
+			0f,
+			Space.Self
+		);
+
+		canv.transform.Find("VelText").GetComponent<UnityEngine.UI.Text>().text = rb.velocity.magnitude.ToString("F1") + " m/s";
+		canv.transform.Find("CoordsText").GetComponent<UnityEngine.UI.Text>().text =
+			transform.position.x.ToString("F1") + ", " +
+			transform.position.y.ToString("F1") + ", " +
+			transform.position.z.ToString("F1");
+		Vector3 rotation = transform.eulerAngles;
+
+		float pitch = Mathf.DeltaAngle(0, rotation.x);
+		float yaw = Mathf.DeltaAngle(0, rotation.y);
+		float roll = Mathf.DeltaAngle(0, rotation.z);
+
+		canv.transform.Find("DirText").GetComponent<UnityEngine.UI.Text>().text =
+			"PITCH: " + pitch.ToString("F1") + "°\n" +
+			"YAW: " + yaw.ToString("F1") + "°\n" +
+			"ROLL: " + roll.ToString("F1") + "°";
+	}
+
+	void Fire() {
+		Instantiate(
+			laserPrefab,
+			leftBlaster.position,
+			leftBlaster.rotation
+		);
+		Instantiate(
+			laserPrefab,
+			rightBlaster.position,
+			rightBlaster.rotation
+		);
+	}
+}
