@@ -2,7 +2,7 @@
 using UnityEngine;
 
 public class Lazer : MonoBehaviour {
-	float speed = 240f;
+	float speed = 740f;
 	float lifetime = 5f;
 	public bool enem;
 	public GameObject explosionPrefab;
@@ -16,7 +16,7 @@ public class Lazer : MonoBehaviour {
 	}
 
 	void OnTriggerEnter(Collider other) {
-		if (other.CompareTag("Asteroid")) {
+		if (other.CompareTag("Asteroid") && !enem) {
 			other.GetComponent<Asteroido> ().GetHit (1);
 
 			Destroy(gameObject);

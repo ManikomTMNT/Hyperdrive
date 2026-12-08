@@ -19,6 +19,9 @@ public class PlayerMovement : MonoBehaviour {
 	Transform leftBlaster;
 	Transform rightBlaster;
 
+	UnityEngine.UI.Image crosshair;
+	public float aimDistance = 10000f;
+
 	Canvas canv;
 
 	void Start() {
@@ -26,6 +29,7 @@ public class PlayerMovement : MonoBehaviour {
 		leftBlaster = transform.Find ("BlasterL");
 		rightBlaster = transform.Find ("BlasterR");
 		canv = GameObject.FindGameObjectWithTag ("Canv").GetComponent<Canvas>();
+		crosshair = canv.transform.Find ("Crosshair").GetComponent<UnityEngine.UI.Image> ();
 	}
 
 	void Update() {
@@ -35,6 +39,31 @@ public class PlayerMovement : MonoBehaviour {
 			//Debug.Log ("feuhiehf");
 			Fire();
 			timero = fireDelay;
+		}
+
+		// crosshair crap
+		Vector3 leftHit = leftBlaster.position + leftBlaster.forward * aimDistance;
+		Vector3 rightHit = rightBlaster.position + rightBlaster.forward * aimDistance;
+
+		Vector3 midpoint = (leftHit + rightHit) * 0.5f;
+
+		Vector3 screenPos = Camera.main.WorldToScreenPoint(midpoint);
+
+		if (screenPos.z > 0) {
+			crosshair.enabled = true;
+
+			Vector2 localPoint;
+
+			RectTransformUtility.ScreenPointToLocalPointInRectangle(
+				canv.transform as RectTransform,
+				screenPos,
+				canv.renderMode == RenderMode.ScreenSpaceOverlay ? null : canv.worldCamera,
+				out localPoint
+			);
+
+			crosshair.rectTransform.localPosition = localPoint;
+		} else {
+			crosshair.enabled = false;
 		}
 	}
 
