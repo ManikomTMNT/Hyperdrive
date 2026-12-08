@@ -124,7 +124,21 @@ public class BaseEnemy : MonoBehaviour {
 	}
 
 	void Fire() {
-		Instantiate(laserPrefab, leftBlaster.position, leftBlaster.rotation);
-		Instantiate(laserPrefab, rightBlaster.position, rightBlaster.rotation);
+		int laserCount = 5;
+		float spreadAngle = 15f;
+
+		for (int i = 0; i < laserCount; i++) {
+			float angle = Mathf.Lerp(-spreadAngle, spreadAngle, (float)i / (laserCount - 1));
+
+			Quaternion rotation = leftBlaster.rotation * Quaternion.Euler(0, angle, 0);
+
+			Vector3 position = Vector3.Lerp(
+				leftBlaster.position,
+				rightBlaster.position,
+				(float)i / (laserCount - 1)
+			);
+
+			Instantiate(laserPrefab, position, rotation);
+		}
 	}
 }
