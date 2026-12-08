@@ -2,7 +2,7 @@
 using UnityEngine;
 
 public class Lazer : MonoBehaviour {
-	float speed = 740f;
+	public float speed = 740f;
 	float lifetime = 5f;
 	public bool enem;
 	public GameObject explosionPrefab;

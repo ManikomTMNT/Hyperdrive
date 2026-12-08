@@ -6,16 +6,20 @@ public class Asteroido : MonoBehaviour {
 
 	// Use this for initialization
 	void Start () {
-		
+		ren = transform.Find ("Sphere").GetComponent<MeshRenderer> ();
+		oMat = ren.material;
 	}
 
 	public float hp = 25;
 	public float sizeo = 3f;
 	public GameObject explosionPrefab;
-
+	MeshRenderer ren;
+	public Material flashMat;
+	Material oMat;
 
 	public void GetHit(int dmg) {
 		hp -= 1;
+		StartCoroutine (Flash ());
 		if (hp <= 0) {
 			Destroy (gameObject);
 			GameObject i = Instantiate(
@@ -25,5 +29,11 @@ public class Asteroido : MonoBehaviour {
 			);
 			i.transform.localScale = transform.localScale / sizeo;
 		}
+	}
+
+	IEnumerator Flash() {
+		ren.material = flashMat;
+		yield return new WaitForSeconds (0.04f);
+		ren.material = oMat;
 	}
 }
