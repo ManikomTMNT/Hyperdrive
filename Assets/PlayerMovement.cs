@@ -16,6 +16,7 @@ public class PlayerMovement : MonoBehaviour {
 	private Rigidbody rb;
 
 	public GameObject laserPrefab;
+	public GameObject explosionPrefab;
 	Transform leftBlaster;
 	Transform rightBlaster;
 
@@ -30,6 +31,16 @@ public class PlayerMovement : MonoBehaviour {
 		rightBlaster = transform.Find ("BlasterR");
 		canv = GameObject.FindGameObjectWithTag ("Canv").GetComponent<Canvas>();
 		crosshair = canv.transform.Find ("Crosshair").GetComponent<UnityEngine.UI.Image> ();
+	}
+
+	public void GetHit(int dmg) {
+		GameObject i = Instantiate(
+			explosionPrefab,
+			transform.position,
+			Quaternion.identity
+		);
+
+		i.transform.localScale = Vector3.one * 0.3f;
 	}
 
 	void Update() {
@@ -104,7 +115,7 @@ public class PlayerMovement : MonoBehaviour {
 		if (Input.GetButton("UltraBrake")) {// stabilize ship
 			rb.angularVelocity = Vector3.MoveTowards(
 				rb.angularVelocity, Vector3.zero,
-				brakeStrength * 2f * Time.fixedDeltaTime
+				brakeStrength * 0.1f * Time.fixedDeltaTime
 			);
 		}
 

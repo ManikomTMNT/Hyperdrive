@@ -22,7 +22,7 @@ public class BaseEnemy : MonoBehaviour {
 
 	float hp = 25;
 
-	float preferredDistance = 250f;
+	float preferredDistance = 150f;
 	float distanceTolerance = 40f;
 
 	void Start() {

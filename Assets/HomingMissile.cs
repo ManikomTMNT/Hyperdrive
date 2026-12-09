@@ -2,9 +2,9 @@
 using UnityEngine;
 
 public class HomingMissile : MonoBehaviour {
-	public float speed = 45f;
-	public float turnSpeed = 90f;
-	public float lifetime = 24f;
+	float speed = 70f;
+	float turnSpeed = 30f;
+	float lifetime = 8f;
 
 	public Transform target;
 
@@ -44,11 +44,18 @@ public class HomingMissile : MonoBehaviour {
 		}
 	}
 
-	void OnCollisionEnter(Collision collision) {
+	/*void OnCollisionEnter(Collision collision) {
 		Destroy(gameObject);
-	}
+	}*/
 
 	public void SetTarget(Transform newTarget) {
 		target = newTarget;
+	}
+
+	void OnTriggerEnter(Collider other) {
+		if (other.CompareTag("Player")) {
+			other.GetComponent<PlayerMovement> ().GetHit (1);
+			Destroy(gameObject);
+		}
 	}
 }
