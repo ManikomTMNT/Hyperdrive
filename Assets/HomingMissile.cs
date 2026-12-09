@@ -2,9 +2,10 @@
 using UnityEngine;
 
 public class HomingMissile : MonoBehaviour {
-	float speed = 70f;
+	float speed = 60f;
 	float turnSpeed = 30f;
-	float lifetime = 8f;
+	float lifetime = 14f;
+	float acc = 0.2f;
 
 	public Transform target;
 
@@ -31,6 +32,7 @@ public class HomingMissile : MonoBehaviour {
 				turnSpeed * Time.fixedDeltaTime
 			));
 		}
+		speed += acc;
 
 		// keep same speed
 		rb.velocity = transform.forward * speed;

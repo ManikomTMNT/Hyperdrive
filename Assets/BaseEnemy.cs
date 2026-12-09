@@ -1,4 +1,5 @@
-﻿
+﻿using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class BaseEnemy : MonoBehaviour {
@@ -19,22 +20,30 @@ public class BaseEnemy : MonoBehaviour {
 	float fireRate = 4.5f;
 	float fireTimer = 0f;
 	float missileTimer = 0f;
+	public Material[] flashMat;
+	Material[] oMat;
+	MeshRenderer ren;
 
 	float hp = 25;
 
-	float preferredDistance = 150f;
+	float preferredDistance = 60f;
 	float distanceTolerance = 40f;
 
 	void Start() {
 		player = GameObject.FindGameObjectWithTag("Player").transform;
 		rb = GetComponent<Rigidbody>();
+		ren = GetComponent<MeshRenderer> ();
+		fireTimer = -Random.value * 3;
+		missileTimer = -Random.value * 3;
 
 		leftBlaster = transform.Find("BlasterL");
 		rightBlaster = transform.Find("BlasterR");
+		oMat = ren.materials;
 	}
 
 	public void GetHit(int dmg) {
 		hp -= dmg;
+		StartCoroutine (Flash ());
 
 		if (hp <= 0) {
 			GameObject i = Instantiate(
@@ -42,7 +51,6 @@ public class BaseEnemy : MonoBehaviour {
 				transform.position,
 				Quaternion.identity
 			);
-
 			i.transform.localScale = transform.localScale / 30f;
 			Destroy(gameObject);
 		}
@@ -102,10 +110,27 @@ public class BaseEnemy : MonoBehaviour {
 	}
 
 	void Fire() {
-		Instantiate(
-			laserPrefab,
-			leftBlaster.position,
-			leftBlaster.rotation
-		);
+		int laserCount = 9;
+		float spreadAngle = 360f/laserCount;
+
+		for (int i = 0; i < laserCount; i++) {
+			float angle = Mathf.Lerp(-spreadAngle, spreadAngle, (float)i / (laserCount - 1));
+
+			Quaternion rotation = leftBlaster.rotation * Quaternion.Euler(0, angle, 0);
+
+			Vector3 position = Vector3.Lerp(
+				leftBlaster.position,
+				rightBlaster.position,
+				(float)i / (laserCount - 1)
+			);
+
+			Instantiate(laserPrefab, position, rotation);
+		}
+	}
+
+	IEnumerator Flash() {
+		ren.materials = flashMat;
+		yield return new WaitForSeconds (0.04f);
+		ren.materials = oMat;
 	}
 }
