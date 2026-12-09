@@ -6,8 +6,8 @@ using UnityEngine;
 public class PlayerMovement : MonoBehaviour {
 	float acceleration = 26f;
 	float mouseTurnSpeed = 300f;
-	float maxSpeed = 125f;
-	float brakeStrength = 0.6f;
+	float maxSpeed = 425f;
+	float brakeStrength = 8f;
 
 	float fireRate = 0.25f;
 	float fireDelay = 0.15f;
@@ -99,22 +99,12 @@ public class PlayerMovement : MonoBehaviour {
 				rb.velocity, Vector3.zero,
 				brakeStrength * Time.fixedDeltaTime
 			);
-
-			rb.angularVelocity = Vector3.MoveTowards(
-				rb.angularVelocity, Vector3.zero,
-				brakeStrength * Time.fixedDeltaTime
-			);
 		}
 
-		if (Input.GetButton("UltraBrake")) {
-			rb.velocity = Vector3.MoveTowards(
-				rb.velocity, Vector3.zero,
-				brakeStrength * 20f * Time.fixedDeltaTime
-			);
-
+		if (Input.GetButton("UltraBrake")) {// stabilize ship
 			rb.angularVelocity = Vector3.MoveTowards(
 				rb.angularVelocity, Vector3.zero,
-				brakeStrength * 20f * Time.fixedDeltaTime
+				brakeStrength * 2f * Time.fixedDeltaTime
 			);
 		}
 
