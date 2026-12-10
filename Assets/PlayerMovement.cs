@@ -7,7 +7,7 @@ public class PlayerMovement : MonoBehaviour {
 	float acceleration = 26f;
 	float mouseTurnSpeed = 300f;
 	float maxSpeed = 425f;
-	float brakeStrength = 8f;
+	float brakeStrength = 14f;
 
 	float fireRate = 0.25f;
 	float fireDelay = 0.15f;
@@ -115,7 +115,7 @@ public class PlayerMovement : MonoBehaviour {
 		if (Input.GetButton("UltraBrake")) {// stabilize ship
 			rb.angularVelocity = Vector3.MoveTowards(
 				rb.angularVelocity, Vector3.zero,
-				brakeStrength * 0.1f * Time.fixedDeltaTime
+				brakeStrength * 0.075f * Time.fixedDeltaTime
 			);
 		}
 

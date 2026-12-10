@@ -17,7 +17,7 @@ public class BaseEnemy : MonoBehaviour {
 	float turnSpeed = 100f;
 	float firingRange = 300f;
 
-	float fireRate = 4.5f;
+	float fireRate = 2f;
 	float fireTimer = 0f;
 	float missileTimer = 0f;
 	public Material[] flashMat;
@@ -29,6 +29,12 @@ public class BaseEnemy : MonoBehaviour {
 	float preferredDistance = 60f;
 	float distanceTolerance = 40f;
 
+	public GameObject indicatorPrefab;
+	Canvas canvas;
+
+	GameObject indicator;
+	RectTransform indicatorRect;
+
 	void Start() {
 		player = GameObject.FindGameObjectWithTag("Player").transform;
 		rb = GetComponent<Rigidbody>();
@@ -39,6 +45,7 @@ public class BaseEnemy : MonoBehaviour {
 		leftBlaster = transform.Find("BlasterL");
 		rightBlaster = transform.Find("BlasterR");
 		oMat = ren.materials;
+		canvas = GameObject.FindGameObjectWithTag ("Canv").GetComponent<Canvas> ();
 	}
 
 	public void GetHit(int dmg) {
@@ -78,6 +85,7 @@ public class BaseEnemy : MonoBehaviour {
 				missileTimer = 0f;
 			}
 		}
+		UpdateIndicator();
 	}
 
 	void FixedUpdate() {
@@ -132,5 +140,62 @@ public class BaseEnemy : MonoBehaviour {
 		ren.materials = flashMat;
 		yield return new WaitForSeconds (0.04f);
 		ren.materials = oMat;
+	}
+
+	void UpdateIndicator() {
+		Vector3 screenPos = Camera.main.WorldToScreenPoint(transform.position);
+
+		bool behind = screenPos.z < 0;
+
+		bool onScreen = !behind &&
+			screenPos.x >= 0 && screenPos.x <= Screen.width &&
+			screenPos.y >= 0 && screenPos.y <= Screen.height;
+
+		if (onScreen) {
+			if (indicator != null) {
+				Destroy(indicator);
+				indicator = null;
+			}
+
+			return;
+		}
+
+		if (indicator == null) {
+			indicator = Instantiate(indicatorPrefab, canvas.transform);
+			indicatorRect = indicator.GetComponent<RectTransform>();
+		}
+
+		if (behind) {
+			screenPos.x = Screen.width - screenPos.x;
+			screenPos.y = Screen.height - screenPos.y;
+		}
+
+		Vector2 direction = new Vector2(
+			screenPos.x - Screen.width / 2f,
+			screenPos.y - Screen.height / 2f
+		).normalized;
+
+		float padding = 50f;
+
+		float halfWidth = Screen.width / 2f - padding;
+		float halfHeight = Screen.height / 2f - padding;
+
+		float scale = Mathf.Min(
+			halfWidth / Mathf.Max(Mathf.Abs(direction.x), 0.001f),
+			halfHeight / Mathf.Max(Mathf.Abs(direction.y), 0.001f)
+		);
+
+		Vector2 pos = direction * scale;
+
+		indicatorRect.position = new Vector3(
+			Screen.width / 2f + pos.x,
+			Screen.height / 2f + pos.y,
+			0
+		);
+
+		indicatorRect.rotation = Quaternion.Euler(
+			0, 0,
+			Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg - 90f
+		);
 	}
 }
