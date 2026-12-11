@@ -26,7 +26,7 @@ public class Lazer : MonoBehaviour {
 			Destroy(gameObject);
 		}
 		if (other.CompareTag ("Player") && enem) {
-			other.GetComponent<PlayerMovement> ().GetHit (1, 0);
+			other.GetComponent<PlayerMovement> ().GetHit (6, 0);
 			Destroy(gameObject);
 		}
 	}

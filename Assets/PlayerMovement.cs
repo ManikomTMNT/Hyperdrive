@@ -149,6 +149,7 @@ public class PlayerMovement : MonoBehaviour {
 		);
 
 		canv.transform.Find("VelText").GetComponent<UnityEngine.UI.Text>().text = rb.velocity.magnitude.ToString("F1") + " m/s";
+		canv.transform.Find("HPText").GetComponent<UnityEngine.UI.Text>().text = hp.ToString() + " HP";
 		canv.transform.Find("CoordsText").GetComponent<UnityEngine.UI.Text>().text =
 			transform.position.x.ToString("F1") + ", " +
 			transform.position.y.ToString("F1") + ", " +
