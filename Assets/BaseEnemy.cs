@@ -68,7 +68,7 @@ public class BaseEnemy : MonoBehaviour {
 			turnSpeed = 130f;
 			preferredDistance = 100f;
 			distanceTolerance = 30f;
-			fireRate = 0.65f;
+			fireRate = 0.25f;
 			break;
 
 		case 4: // heavy

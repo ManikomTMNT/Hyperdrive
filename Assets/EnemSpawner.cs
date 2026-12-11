@@ -47,6 +47,6 @@ public class EnemSpawner : MonoBehaviour {
 		);
 
 		enemy.transform.position = player.position + Random.onUnitSphere * dist;
-		enemy.transform.localScale = new Vector3 (60, 60, 60);
+		enemy.transform.localScale = new Vector3 (130, 130, 130);
 	}
 }
