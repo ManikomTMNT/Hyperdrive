@@ -12,19 +12,21 @@ public class BaseEnemy : MonoBehaviour {
 	Transform rightBlaster;
 	Transform player;
 
-	float acceleration = 30f;
-	float maxSpeed = 200f;
-	float turnSpeed = 100f;
-	float firingRange = 300f;
-
-	float fireRate = 2f;
-	float fireTimer = 0f;
-	float missileTimer = 0f;
 	public Material[] flashMat;
 	Material[] oMat;
 	MeshRenderer ren;
 
-	int enemyType = 2;
+	public int enemyType = 1;
+
+	float acceleration;
+	float maxSpeed;
+	float turnSpeed;
+	float firingRange = 300f;
+
+	float fireRate;
+	float fireTimer;
+	float missileRate;
+	float missileTimer;
 
 	float hp = 25;
 
@@ -37,6 +39,62 @@ public class BaseEnemy : MonoBehaviour {
 	GameObject indicator;
 	RectTransform indicatorRect;
 
+	void Configuro() {
+		switch (enemyType) {
+		case 1: // the fast one
+			hp = 8;
+			acceleration = 70f;
+			maxSpeed = 300f;
+			turnSpeed = 220f;
+			preferredDistance = 60f;
+			distanceTolerance = 30f;
+			fireRate = 2f;
+			break;
+
+		case 2: // missile-r
+			hp = 30;
+			acceleration = 25f;
+			maxSpeed = 140f;
+			turnSpeed = 75f;
+			preferredDistance = 180f;
+			distanceTolerance = 40f;
+			missileRate = 6f;
+			break;
+
+		case 3: // normal????
+			hp = 18;
+			acceleration = 35f;
+			maxSpeed = 190f;
+			turnSpeed = 130f;
+			preferredDistance = 100f;
+			distanceTolerance = 30f;
+			fireRate = 0.65f;
+			break;
+
+		case 4: // heavy
+			hp = 100;
+			acceleration = 12f;
+			maxSpeed = 90f;
+			turnSpeed = 50f;
+			preferredDistance = 200f;
+			distanceTolerance = 50f;
+			fireRate = 2.5f;
+			missileRate = 7f;
+			break;
+
+		case 5: // Normal
+			hp = 25;
+			acceleration = 30f;
+			maxSpeed = 200f;
+			turnSpeed = 100f;
+			preferredDistance = 100f;
+			distanceTolerance = 40f;
+			fireRate = 2f;
+			missileRate = 6f;
+			break;
+		}
+	}
+
 	void Start() {
 		player = GameObject.FindGameObjectWithTag("Player").transform;
 		rb = GetComponent<Rigidbody>();
@@ -48,6 +106,9 @@ public class BaseEnemy : MonoBehaviour {
 		rightBlaster = transform.Find("BlasterR");
 		oMat = ren.materials;
 		canvas = GameObject.FindGameObjectWithTag ("Canv").GetComponent<Canvas> ();
+
+		enemyType = Random.Range(1, 6);
+		Configuro ();
 	}
 
 	public void GetHit(int dmg) {
@@ -66,27 +127,32 @@ public class BaseEnemy : MonoBehaviour {
 	}
 
 	void Update() {
-		float distance = Vector3.Distance(transform.position, player.position);
+		float distance = Vector3.Distance(
+			transform.position,
+			player.position
+		);
 
 		if (distance <= firingRange) {
-			fireTimer += Time.deltaTime;
-			missileTimer += Time.deltaTime;
 
-			if (fireTimer >= fireRate) {
-				Fire();
-				fireTimer = 0f;
+			if (enemyType == 1 || enemyType == 3 || enemyType == 4 || enemyType == 5) {
+				fireTimer += Time.deltaTime;
+
+				if (fireTimer >= fireRate) {
+					Fire();
+					fireTimer = 0f;
+				}
 			}
 
-			if (missileTimer >= 6f) {
-				Instantiate(
-					missilePrefab,
-					leftBlaster.position,
-					leftBlaster.rotation
-				);
+			if (enemyType == 2 || enemyType == 4 || enemyType == 5) {
+				missileTimer += Time.deltaTime;
 
-				missileTimer = 0f;
+				if (missileTimer >= missileRate) {
+					FireMissiles();
+					missileTimer = 0f;
+				}
 			}
 		}
+
 		UpdateIndicator();
 	}
 
@@ -119,51 +185,97 @@ public class BaseEnemy : MonoBehaviour {
 		}
 	}
 
-	void Fire() {
-		if (enemyType == 1) {
-			
-			int laserCount = 9;
-			float spreadAngle = 360f / laserCount;
+	void Fire() { 
+		if (enemyType == 1) { // fast enemy
+			FireLaserArray(3, 15f);
+		}
 
-			for (int i = 0; i < laserCount; i++) {
-				float angle = Mathf.Lerp (-spreadAngle, spreadAngle, (float)i / (laserCount - 1));
+		else if (enemyType == 3) {
+			// pefectly aimed!
+			Vector3 direction = player.position - leftBlaster.position;
 
-				Quaternion rotation = leftBlaster.rotation * Quaternion.Euler (0, angle, 0);
+			Quaternion rotation = Quaternion.LookRotation(direction);
 
-				Vector3 position = Vector3.Lerp (
-					                  leftBlaster.position,
-					                  rightBlaster.position,
-					                  (float)i / (laserCount - 1)
-				                  );
+			Instantiate(
+				laserPrefab,
+				leftBlaster.position,
+				rotation
+			);
+		}
 
-				Instantiate (laserPrefab, position, rotation);
+		else if (enemyType == 4) {
+			FireLaserArray(9, 40f);
+		}
+		else if (enemyType == 5) {
+			FireLaserArray(3, 15f);
+		}
+	}
+
+	void FireLaserArray(int count, float spread) {
+		for (int i = 0; i < count; i++) {
+			float angle = Mathf.Lerp(-spread,spread, (float)i / (count - 1));
+
+			Quaternion rotation =
+				leftBlaster.rotation * Quaternion.Euler(0, angle, 0);
+
+			Vector3 position = Vector3.Lerp(
+				leftBlaster.position,
+				rightBlaster.position,
+				(float)i / (count - 1)
+			);
+
+			Instantiate(laserPrefab, position, rotation);
+		}
+	}
+
+	void FireMissiles() {
+		Vector3 toPlayer = player.position - transform.position;
+
+		if (enemyType == 2) {
+			// missiler
+			int count = 8;
+
+			for (int i = 0; i < count; i++) {
+				float angle = 360f / count * i;
+
+				Quaternion rotation =
+					Quaternion.Euler(0, angle, 0) *
+					Quaternion.LookRotation(toPlayer);
+
+				Vector3 direction = rotation * Vector3.forward;
+
+				Instantiate(
+					missilePrefab,
+					transform.position + direction * 3f,
+					rotation
+				);
 			}
-		} else if (enemyType == 2) {
-			// SPHERES
-			int horizontalCount = 8;
-			int verticalCount = 8;
+		}
 
-			for (int y = 0; y < verticalCount; y++) {
-				float verticalAngle = -90f + (180f / (verticalCount - 1)) * y;
+		else if (enemyType == 4) {
+			// EHEAVY
+			int count = 5;
 
-				for (int x = 0; x < horizontalCount; x++) {
-					float horizontalAngle = (360f / horizontalCount) * x;
+			for (int i = 0; i < count; i++) {
+				float angle = Mathf.Lerp(-30f, 30f, (float)i / (count - 1));
 
-					Vector3 direction = Quaternion.Euler(
-						verticalAngle,
-						horizontalAngle,
-						0
-					) * Vector3.forward;
+				Quaternion rotation =
+					Quaternion.LookRotation(toPlayer) *
+					Quaternion.Euler(0, angle, 0);
 
-					Quaternion rotation = Quaternion.LookRotation(direction);
-
-					Instantiate(
-						laserPrefab,
-						transform.position,
-						rotation
-					);
-				}
+				Instantiate(
+					missilePrefab,
+					leftBlaster.position,
+					rotation
+				);
 			}
+		}
+		else if (enemyType == 5) {
+			Instantiate(
+				missilePrefab,
+				leftBlaster.position,
+				leftBlaster.rotation
+			);
 		}
 	}
 

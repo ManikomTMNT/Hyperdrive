@@ -6,7 +6,11 @@ public class Asteroido : MonoBehaviour {
 
 	// Use this for initialization
 	void Start () {
-		ren = transform.Find ("Sphere").GetComponent<MeshRenderer> ();
+		if (transform.Find ("Sphere") != null) {
+			ren = transform.Find ("Sphere").GetComponent<MeshRenderer> ();
+		} else {
+			ren = GetComponent<MeshRenderer> ();
+		}
 		oMat = ren.material;
 	}
 
