@@ -24,6 +24,8 @@ public class BaseEnemy : MonoBehaviour {
 	Material[] oMat;
 	MeshRenderer ren;
 
+	int enemyType = 2;
+
 	float hp = 25;
 
 	float preferredDistance = 60f;
@@ -118,21 +120,50 @@ public class BaseEnemy : MonoBehaviour {
 	}
 
 	void Fire() {
-		int laserCount = 9;
-		float spreadAngle = 360f/laserCount;
+		if (enemyType == 1) {
+			
+			int laserCount = 9;
+			float spreadAngle = 360f / laserCount;
 
-		for (int i = 0; i < laserCount; i++) {
-			float angle = Mathf.Lerp(-spreadAngle, spreadAngle, (float)i / (laserCount - 1));
+			for (int i = 0; i < laserCount; i++) {
+				float angle = Mathf.Lerp (-spreadAngle, spreadAngle, (float)i / (laserCount - 1));
 
-			Quaternion rotation = leftBlaster.rotation * Quaternion.Euler(0, angle, 0);
+				Quaternion rotation = leftBlaster.rotation * Quaternion.Euler (0, angle, 0);
 
-			Vector3 position = Vector3.Lerp(
-				leftBlaster.position,
-				rightBlaster.position,
-				(float)i / (laserCount - 1)
-			);
+				Vector3 position = Vector3.Lerp (
+					                  leftBlaster.position,
+					                  rightBlaster.position,
+					                  (float)i / (laserCount - 1)
+				                  );
 
-			Instantiate(laserPrefab, position, rotation);
+				Instantiate (laserPrefab, position, rotation);
+			}
+		} else if (enemyType == 2) {
+			// SPHERES
+			int horizontalCount = 8;
+			int verticalCount = 8;
+
+			for (int y = 0; y < verticalCount; y++) {
+				float verticalAngle = -90f + (180f / (verticalCount - 1)) * y;
+
+				for (int x = 0; x < horizontalCount; x++) {
+					float horizontalAngle = (360f / horizontalCount) * x;
+
+					Vector3 direction = Quaternion.Euler(
+						verticalAngle,
+						horizontalAngle,
+						0
+					) * Vector3.forward;
+
+					Quaternion rotation = Quaternion.LookRotation(direction);
+
+					Instantiate(
+						laserPrefab,
+						transform.position,
+						rotation
+					);
+				}
+			}
 		}
 	}
 

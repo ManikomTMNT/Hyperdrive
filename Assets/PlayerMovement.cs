@@ -6,17 +6,19 @@ using UnityEngine;
 public class PlayerMovement : MonoBehaviour {
 	float acceleration = 26f;
 	float mouseTurnSpeed = 300f;
-	float maxSpeed = 425f;
+	float maxSpeed = 200f;
 	float brakeStrength = 14f;
 
 	float fireRate = 0.25f;
 	float fireDelay = 0.15f;
 	float timero = 0f;
+	int hp = 250;
 
 	private Rigidbody rb;
 
 	public GameObject laserPrefab;
 	public GameObject explosionPrefab;
+	public GameObject explosionPrefab2;
 	Transform leftBlaster;
 	Transform rightBlaster;
 
@@ -33,14 +35,26 @@ public class PlayerMovement : MonoBehaviour {
 		crosshair = canv.transform.Find ("Crosshair").GetComponent<UnityEngine.UI.Image> ();
 	}
 
-	public void GetHit(int dmg) {
-		GameObject i = Instantiate(
-			explosionPrefab,
-			transform.position,
-			Quaternion.identity
-		);
+	public void GetHit(int dmg, int sort) {
+		if (sort == 0) {
+			GameObject i = Instantiate (
+				              explosionPrefab,
+				              transform.position,
+				              Quaternion.identity
+			              );
 
-		i.transform.localScale = Vector3.one * 0.3f;
+			i.transform.localScale = Vector3.one * 0.3f;
+			hp -= dmg;
+		} else if (sort == 1) {
+			GameObject i = Instantiate (
+				explosionPrefab2,
+				transform.position,
+				Quaternion.identity
+			);
+
+			i.transform.localScale = Vector3.one * 0.3f;
+			hp -= dmg;
+		}
 	}
 
 	void Update() {

@@ -56,7 +56,7 @@ public class HomingMissile : MonoBehaviour {
 
 	void OnTriggerEnter(Collider other) {
 		if (other.CompareTag("Player")) {
-			other.GetComponent<PlayerMovement> ().GetHit (1);
+			other.GetComponent<PlayerMovement> ().GetHit (1, 1);
 			Destroy(gameObject);
 		}
 	}
