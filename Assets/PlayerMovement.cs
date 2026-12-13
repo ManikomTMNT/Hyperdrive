@@ -55,6 +55,10 @@ public class PlayerMovement : MonoBehaviour {
 			i.transform.localScale = Vector3.one * 0.3f;
 			hp -= dmg;
 		}
+
+		if (hp <= 0) {
+			UnityEngine.SceneManagement.SceneManager.LoadScene ("Title");
+		}
 	}
 
 	void Update() {
